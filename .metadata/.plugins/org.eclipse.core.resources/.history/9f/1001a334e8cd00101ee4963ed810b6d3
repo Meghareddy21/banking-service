@@ -1,0 +1,42 @@
+package com.bank.service;
+
+import com.bank.model.Account;
+
+
+import com.bank.repo.AccountRepository;
+import org.springframework.stereotype.Service;
+
+
+
+@Service
+public class AccountService {
+
+    private final AccountRepository repo;
+
+    public AccountService(AccountRepository repo) {
+        this.repo = repo;
+    }
+
+    public Account createAccount(Account acc) {
+        return repo.save(acc);
+    }
+
+    public Account getAccount(String accNumber) {
+        return repo.findByAccountNumber(accNumber)
+            .orElseThrow(() -> new RuntimeException("Account not found"));
+    }
+
+
+    public Account updateBalance(String accNumber, double amount) {
+        Account acc = getAccount(accNumber);  // safe
+        acc.setBalance(acc.getBalance() + amount);
+        return repo.save(acc);
+    }
+
+
+    public Account updateStatus(String accNumber, boolean active) {
+        Account acc = getAccount(accNumber);
+        acc.setActive(active);
+        return repo.save(acc);
+    }
+}

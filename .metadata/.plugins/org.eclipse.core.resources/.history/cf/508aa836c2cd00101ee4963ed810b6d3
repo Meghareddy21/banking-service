@@ -1,0 +1,17 @@
+package com.banking.client;
+
+
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.*;
+
+@FeignClient(name = "account-service")
+public interface AccountClient {
+
+    @PutMapping("/api/accounts/{accNumber}/balance")
+    void updateBalance(@PathVariable String accNumber, @RequestBody Double amount);
+
+    @GetMapping("/api/accounts/{accNumber}")
+    Object getAccount(@PathVariable String accNumber);
+}
+

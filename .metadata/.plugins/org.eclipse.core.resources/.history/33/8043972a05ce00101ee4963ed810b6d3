@@ -1,0 +1,53 @@
+package com.bank.controller;
+
+
+
+import com.bank.model.Account;
+
+
+import com.bank.service.AccountService;
+
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/accounts")
+public class AccountController {
+
+    private final AccountService service;
+
+    public AccountController(AccountService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public ResponseEntity<?> create(@RequestBody Account acc)
+{
+        return ResponseEntity.ok(service.createAccount(acc));
+    }
+
+    @GetMapping("/{accNumber}")
+    public ResponseEntity<?> get(@PathVariable String accNumber) {
+        return ResponseEntity.ok(service.getAccount(accNumber));
+    }
+
+    @PutMapping("/{accNumber}/balance")
+    public ResponseEntity<?> updateBalance(@PathVariable String accNumber,
+                                           @RequestBody Map<String, Object> body) {
+
+        Double amount = Double.valueOf(body.get("amount").toString());
+        return ResponseEntity.ok(service.updateBalance(accNumber, amount));
+    }
+
+
+    @PutMapping("/{accNumber}/status")
+    public ResponseEntity<?> updateStatus(@PathVariable String accNumber,
+                                          @RequestBody Map<String, Object> body) {
+
+        Boolean active = Boolean.valueOf(body.get("active").toString());
+        return ResponseEntity.ok(service.updateStatus(accNumber, active));
+    }
+
+}

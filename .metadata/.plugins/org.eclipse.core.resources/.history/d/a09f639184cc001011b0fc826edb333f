@@ -1,0 +1,5 @@
+package com.banking.cotroller;
+
+public class NotificationController {
+
+}

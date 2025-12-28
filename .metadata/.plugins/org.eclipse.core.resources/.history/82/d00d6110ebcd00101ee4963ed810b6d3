@@ -1,0 +1,46 @@
+package com.bank;
+
+import com.bank.model.Account;
+import com.bank.repo.AccountRepository;
+import com.bank.service.AccountService;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import static org.assertj.core.api.Assertions.assertThat;
+
+class AccountServiceTest {
+
+    @Test
+    void testCreateAccount() {
+        AccountRepository repo = Mockito.mock(AccountRepository.class);
+        AccountService service = new AccountService(repo);
+
+        Account acc = new Account();
+        acc.setAccountNumber("A100");
+        acc.setHolderName("Alice");
+        acc.setBalance(500.0);
+
+        Mockito.when(repo.save(acc)).thenReturn(acc);
+
+        Account saved = service.createAccount(acc);
+
+        assertThat(saved.getAccountNumber()).isEqualTo("A100");
+    }
+
+    @Test
+    void testUpdateBalance() {
+        AccountRepository repo = Mockito.mock(AccountRepository.class);
+        AccountService service = new AccountService(repo);
+
+        Account acc = new Account();
+        acc.setAccountNumber("A100");
+        acc.setHolderName("Alice");
+        acc.setBalance(500.0);
+
+        Mockito.when(repo.findByAccountNumber("A100")).thenReturn(acc);
+        Mockito.when(repo.save(acc)).thenReturn(acc);
+
+        Account updated = service.updateBalance("A100", 200.0);
+
+        assertThat(updated.getBalance()).isEqualTo(700.0);
+    }
+}

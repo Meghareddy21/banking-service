@@ -1,0 +1,40 @@
+package com.bank.service;
+
+import com.bank.model.Account;
+
+import com.bank.repo.AccountRepository;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AccountService {
+
+    private final AccountRepository repo;
+
+    public AccountService(AccountRepository repo) {
+        this.repo = repo;
+    }
+
+    public Account createAccount(Account acc) {
+        acc.setActive(true);
+        return repo.save(acc);
+    }
+
+    public Account getAccount(String accNumber) {
+        return repo.findByAccountNumber(accNumber);
+    }
+
+    public Account updateBalance(String accNumber, Double amount) {
+        Account acc = repo.findByAccountNumber(accNumber);
+
+        double newBalance = acc.getBalance() + amount;
+        acc.setBalance(newBalance);
+
+        return repo.save(acc);
+    }
+
+    public Account updateStatus(String accNumber, Boolean active) {
+        Account acc = repo.findByAccountNumber(accNumber);
+        acc.setActive(active);
+        return repo.save(acc);
+    }
+}

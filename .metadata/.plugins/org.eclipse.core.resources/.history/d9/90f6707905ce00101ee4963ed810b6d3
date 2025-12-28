@@ -1,0 +1,63 @@
+package com.bank.service;
+
+import com.bank.model.Account;
+import com.bank.repo.AccountRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AccountService {
+
+    private static final Logger log = LoggerFactory.getLogger(AccountService.class);
+
+    private final AccountRepository repo;
+
+    public AccountService(AccountRepository repo) {
+        this.repo = repo;
+    }
+
+    public Account createAccount(Account acc) {
+        log.info("Creating new account: {}", acc.getAccountNumber());
+        Account saved = repo.save(acc);
+        log.info("Account created successfully: {}", saved.getAccountNumber());
+        return saved;
+    }
+
+    public Account getAccount(String accNumber) {
+        log.info("Fetching account: {}", accNumber);
+        return repo.findByAccountNumber(accNumber)
+                .orElseThrow(() -> {
+                    log.error("Account not found: {}", accNumber);
+                    return new RuntimeException("Account not found");
+                });
+    }
+
+    public Account updateBalance(String accNumber, Double amount) {
+        log.info("Updating balance. Account: {}, Amount: {}", accNumber, amount);
+
+        Account acc = getAccount(accNumber);
+        Double oldBalance = acc.getBalance();
+        acc.setBalance(oldBalance + amount);
+
+        Account updated = repo.save(acc);
+
+        log.info("Balance updated. Account: {}, Old Balance: {}, New Balance: {}",
+                accNumber, oldBalance, updated.getBalance());
+
+        return updated;
+    }
+
+    public Account updateStatus(String accNumber, Boolean active) {
+        log.info("Updating status for account: {} → {}", accNumber, active);
+
+        Account acc = getAccount(accNumber);
+        acc.setActive(active);
+
+        Account updated = repo.save(acc);
+
+        log.info("Status updated successfully for account: {}", accNumber);
+
+        return updated;
+    }
+}

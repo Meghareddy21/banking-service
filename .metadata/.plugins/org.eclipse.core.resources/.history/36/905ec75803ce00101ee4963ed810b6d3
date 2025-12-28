@@ -1,0 +1,45 @@
+package com.bank.service;
+
+import com.bank.client.AccountClient;
+import com.bank.client.NotificationClient;
+import com.bank.model.Transaction;
+import com.bank.repository.TransactionRepository;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
+public class TransactionServiceTest {
+
+    TransactionRepository repo = mock(TransactionRepository.class);
+    AccountClient accountClient = mock(AccountClient.class);
+    NotificationClient notificationClient = mock(NotificationClient.class);
+
+    TransactionService service =
+            new TransactionService(repo, accountClient, notificationClient);
+
+    @Test
+    void testDeposit() {
+        Transaction response =
+                service.deposit("A100", 100.0);
+
+        assertEquals("DEPOSIT", response.getType());
+        assertEquals(100.0, response.getAmount());
+    }
+
+    @Test
+    void testWithdraw() {
+        Transaction response =
+                service.withdraw("A100", 50.0);
+
+        assertEquals("WITHDRAW", response.getType());
+    }
+
+    @Test
+    void testTransfer() {
+        Transaction t = service.transfer("A100", "A200", 50.0);
+        assertEquals("TRANSFER", t.getType());
+        verify(accountClient, times(1)).updateBalance("A100", -50.0);
+        verify(accountClient, times(1)).updateBalance("A200", 50.0);
+    }
+}

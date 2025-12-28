@@ -1,0 +1,44 @@
+package com.bank.service;
+
+import com.bank.model.Account;
+import com.bank.repo.AccountRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AccountService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AccountService.class);
+
+    private final AccountRepository repo;
+
+    public AccountService(AccountRepository repo) {
+        this.repo = repo;
+    }
+
+    public Account createAccount(Account acc) {
+        logger.info("Creating account {}", acc.getAccountNumber());
+        return repo.save(acc);
+    }
+
+    public Account getAccount(String accNumber) {
+        logger.info("Fetching account {}", accNumber);
+        return repo.findByAccountNumber(accNumber);
+    }
+
+    public Account updateBalance(String accNumber, Double amount) {
+        logger.info("Updating balance for {} by {}", accNumber, amount);
+        Account acc = repo.findByAccountNumber(accNumber);
+        acc.setBalance(acc.getBalance() + amount);
+        return repo.save(acc);
+    }
+
+    public Account updateStatus(String accNumber, Boolean active) {
+        logger.info("Updating status for {} to {}", accNumber, active);
+        Account acc = repo.findByAccountNumber(accNumber);
+        acc.setActive(active);
+        return repo.save(acc);
+    }
+}
+s

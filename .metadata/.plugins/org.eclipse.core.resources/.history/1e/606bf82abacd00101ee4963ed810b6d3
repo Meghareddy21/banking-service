@@ -1,0 +1,37 @@
+package com.bank.controller;
+
+
+
+import com.bank.model.Account;
+import com.bank.repo.AccountRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/accounts")
+public class AccountController {
+
+    @Autowired
+    private AccountRepository repo;
+
+    @PostMapping
+    public Account create(@RequestBody Account account) {
+        return repo.save(account);
+    }
+
+    @GetMapping("/{accNum}")
+    public Account get(@PathVariable String accNum) {
+        return repo.findByAccountNumber(accNum);
+    }
+
+    @PutMapping("/{accNum}/balance")
+    public Account updateBalance(@PathVariable String accNum, @RequestBody Map<String, Double> body) {
+
+        Account acc = repo.findByAccountNumber(accNum);
+        acc.setBalance(body.get("balance"));
+
+        return repo.save(acc);
+    }
+}

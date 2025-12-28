@@ -1,0 +1,47 @@
+package com.bank;
+
+import com.bank.client.AccountClient;
+import com.bank.client.NotificationClient;
+import com.bank.model.Transaction;
+import com.bank.repo.TransactionRepository;
+import com.bank.service.TransactionService;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TransactionServiceTest {
+
+    @Test
+    void testDeposit() {
+        TransactionRepository repo = Mockito.mock(TransactionRepository.class);
+        AccountClient accClient = Mockito.mock(AccountClient.class);
+        NotificationClient notif = Mockito.mock(NotificationClient.class);
+
+        TransactionService service = new TransactionService(repo, accClient, notif);
+
+        Transaction t = service.deposit("A100", 200.0);
+
+        assertThat(t.getType()).isEqualTo("DEPOSIT");
+        assertThat(t.getAmount()).isEqualTo(200.0);
+
+        Mockito.verify(accClient).updateBalance("A100", 200.0);
+    }
+
+    @Test
+    void testTransfer() {
+        TransactionRepository repo = Mockito.mock(TransactionRepository.class);
+        AccountClient accClient = Mockito.mock(AccountClient.class);
+        NotificationClient notif = Mockito.mock(NotificationClient.class);
+
+        TransactionService service = new TransactionService(repo, accClient, notif);
+
+        Transaction t = service.transfer("A100", "A200", 100.0);
+
+        assertThat(t.getType()).isEqualTo("TRANSFER");
+        Mockito.verify(accClient).updateBalance("A100", -100.0);
+        Mockito.verify(accClient).updateBalance("A200", 100.0);
+    }
+}

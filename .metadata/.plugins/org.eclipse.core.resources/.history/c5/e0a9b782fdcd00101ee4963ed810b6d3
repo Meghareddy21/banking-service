@@ -1,0 +1,135 @@
+package com.bank.service;
+
+import com.bank.client.AccountClient;
+import com.bank.client.NotificationClient;
+import com.bank.model.Transaction;
+import com.bank.repository.TransactionRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+
+@Service
+public class TransactionService {
+
+    private final TransactionRepository repo;
+    private final AccountClient accountClient;
+    private final NotificationClient notificationClient;
+
+    public TransactionService(TransactionRepository repo,
+                              AccountClient accountClient,
+                              NotificationClient notificationClient) {
+        this.repo = repo;
+        this.accountClient = accountClient;
+        this.notificationClient = notificationClient;
+    }
+
+    private String generateTxnId() {
+        return "TXN-" + System.currentTimeMillis();
+    }
+
+    // ===================== DEPOSIT =====================
+    @CircuitBreaker(name = "accountService", fallbackMethod = "fallback")
+    public Transaction deposit(String accNumber, Double amount) {
+
+        // Update balance (+ amount)
+        accountClient.updateBalance(accNumber, amount);
+
+        Transaction t = new Transaction();
+        t.setTransactionId(generateTxnId());
+        t.setType("DEPOSIT");
+        t.setAmount(amount);
+        t.setTimestamp(new Date());
+        t.setSourceAccount(accNumber);
+        t.setStatus("SUCCESS");
+
+        repo.save(t);
+
+        notificationClient.sendMessage("Deposit Successful for " + accNumber);
+
+        return t;
+    }
+
+    // ===================== WITHDRAW =====================
+    @CircuitBreaker(name = "accountService", fallbackMethod = "fallback")
+    public Transaction withdraw(String accNumber, Double amount) {
+
+        // Update balance (- amount)
+        accountClient.updateBalance(accNumber, -amount);
+
+        Transaction t = new Transaction();
+        t.setTransactionId(generateTxnId());
+        t.setType("WITHDRAW");
+        t.setAmount(amount);
+        t.setTimestamp(new Date());
+        t.setSourceAccount(accNumber);
+        t.setStatus("SUCCESS");
+
+        repo.save(t);
+
+        notificationClient.sendMessage("Withdraw Successful for " + accNumber);
+
+        return t;
+    }
+
+    // ===================== TRANSFER =====================
+    @CircuitBreaker(name = "accountService", fallbackMethod = "fallbackTransfer")
+    public Transaction transfer(String src, String dest, Double amount) {
+
+        // Deduct from source
+        accountClient.updateBalance(src, -amount);
+
+        // Add to destination
+        accountClient.updateBalance(dest, amount);
+
+        Transaction t = new Transaction();
+        t.setTransactionId(generateTxnId());
+        t.setType("TRANSFER");
+        t.setAmount(amount);
+        t.setTimestamp(new Date());
+        t.setSourceAccount(src);
+        t.setDestinationAccount(dest);
+        t.setStatus("SUCCESS");
+
+        repo.save(t);
+
+        notificationClient.sendMessage("Transfer Successful: " + src + " → " + dest);
+
+        return t;
+    }
+
+    // ===================== GET TRANSACTIONS =====================
+    public java.util.List<Transaction> getTransactions(String accNumber) {
+        return repo.findBySourceAccount(accNumber);
+    }
+
+    // ===================== FALLBACKS =====================
+    public Transaction fallback(String accNumber, Double amount, Throwable e) {
+
+        Transaction t = new Transaction();
+        t.setTransactionId(generateTxnId());
+        t.setType("ERROR");
+        t.setAmount(amount);
+        t.setTimestamp(new Date());
+        t.setSourceAccount(accNumber);
+        t.setStatus("FAILED");
+
+        repo.save(t);
+        return t;
+    }
+
+    public Transaction fallbackTransfer(String src, String dest, Double amount, Throwable e) {
+
+        Transaction t = new Transaction();
+        t.setTransactionId(generateTxnId());
+        t.setType("TRANSFER-FAILED");
+        t.setAmount(amount);
+        t.setTimestamp(new Date());
+        t.setSourceAccount(src);
+        t.setDestinationAccount(dest);
+        t.setStatus("FAILED");
+
+        repo.save(t);
+        return t;
+    }
+}
